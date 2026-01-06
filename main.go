@@ -101,6 +101,20 @@ func handleRequest(w http.ResponseWriter, r *http.Request) {
 		json.NewEncoder(w).Encode(map[string]string{"code": newCode})
 		return
 	}
+	authURL := ""
+	switch provider {
+	case "github":
+		// client_id берем из настроек, state = наш токен входа
+		authURL = fmt.Sprintf("https://github.com/login/oauth/authorize?client_id=%s&scope=user:email&state=%s", os.Getenv("GITHUB_ID"), token)
+	case "yandex":
+		authURL = fmt.Sprintf("https://oauth.yandex.ru/authorize?response_type=code&client_id=%s&state=%s", os.Getenv("YANDEX_ID"), token)
+	default:
+		http.Error(w, "Неизвестный провайдер (только github, yandex, code)", 400)
+		return
+	}
+
+	// Отправляем ссылку клиенту
+	json.NewEncoder(w).Encode(map[string]string{"auth_url": authURL})
 }
 
 // cleanupExpired удаляет просроченные записи раз в минуту
