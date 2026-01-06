@@ -5,6 +5,10 @@ import (
 	"net/http"
 )
 
+type AuthState struct {
+	Status string `json:"status"`
+}
+
 func main() {
 	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "Authorization Server OK")
