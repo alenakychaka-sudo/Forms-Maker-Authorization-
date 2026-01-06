@@ -11,6 +11,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/golang-jwt/jwt/v4"
 	"github.com/joho/godotenv"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
@@ -194,6 +195,21 @@ func handleCodeExchange(w http.ResponseWriter, r *http.Request) {
 	if !ok || time.Now().After(codeRecord.ExpireTime) {
 		// ТЗ: Code Auth присылает ошибку
 		http.Error(w, "Код не найден или устарел", 400)
+		return
+	}
+	claims := jwt.MapClaims{}
+	token, err := jwt.ParseWithClaims(refreshToken, claims, func(t *jwt.Token) (interface{}, error) {
+		return []byte(os.Getenv("JWT_SECRET")), nil
+	})
+
+	if err != nil || !token.Valid {
+		http.Error(w, "Токен недействителен (ошибка подписи)", 401)
+		return
+	}
+
+	email, ok := claims["email"].(string)
+	if !ok {
+		http.Error(w, "В токене нет почты", 401)
 		return
 	}
 }
