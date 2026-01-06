@@ -177,6 +177,18 @@ func handleCallback(w http.ResponseWriter, r *http.Request) {
 	sendSuccessPage(w)
 }
 
+func sendErrorPage(w http.ResponseWriter, msg string) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	fmt.Fprintf(w, `<div style="text-align:center; font-family:sans-serif; margin-top:50px;">
+    <h1 style="color:red;">Ошибка авторизации</h1><p>%s</p><a href="/">Вернуться</a></div>`, msg)
+}
+
+func sendSuccessPage(w http.ResponseWriter) {
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	fmt.Fprint(w, `<div style="text-align:center; font-family:sans-serif; margin-top:50px;">
+    <h1 style="color:green;">Успешно!</h1><p>Вы вошли в систему. Вернитесь в приложение.</p><script>window.close();</script></div>`)
+}
+
 // cleanupExpired удаляет просроченные записи раз в минуту
 func cleanupExpired() {
 	for {
