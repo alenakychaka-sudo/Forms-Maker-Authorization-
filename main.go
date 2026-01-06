@@ -15,6 +15,11 @@ type AuthState struct {
 	Provider     string    `json:"provider"`
 }
 
+type CodeRecord struct {
+	LoginToken string    `json:"login_token"`
+	ExpireTime time.Time `json:"expire_time"` // ТЗ: +1 минута
+}
+
 func main() {
 	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "Authorization Server OK")
