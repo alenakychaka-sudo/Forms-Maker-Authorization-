@@ -78,6 +78,14 @@ func handleRequest(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Нет параметров provider или login_token", 400)
 		return
 	}
+	// Сохраняем "State" (токен входа) со статусом "не получен"
+	mutex.Lock()
+	states[token] = AuthState{
+		Status:     "не получен",
+		ExpireTime: time.Now().Add(5 * time.Minute),
+		Provider:   provider,
+	}
+	mutex.Unlock()
 }
 
 // cleanupExpired удаляет просроченные записи раз в минуту
