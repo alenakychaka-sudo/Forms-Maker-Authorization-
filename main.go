@@ -11,6 +11,8 @@ type AuthState struct {
 	ExpireTime   time.Time `json:"expire_time"`
 	AccessToken  string    `json:"access_token,omitempty"`
 	RefreshToken string    `json:"refresh_token,omitempty"`
+	Email        string    `json:"email,omitempty"`
+	Provider     string    `json:"provider"`
 }
 
 func main() {
