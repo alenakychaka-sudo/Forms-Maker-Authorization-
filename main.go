@@ -142,6 +142,13 @@ func handleCallback(w http.ResponseWriter, r *http.Request) {
 		sendErrorPage(w, "Сессия истекла")
 		return
 	}
+
+	errParam := r.URL.Query().Get("error")
+	if errParam != "" {
+		updateStateStatus(state, "в доступе отказано")
+		sendErrorPage(w, "Вы отказали в доступе.")
+		return
+	}
 }
 
 // cleanupExpired удаляет просроченные записи раз в минуту
