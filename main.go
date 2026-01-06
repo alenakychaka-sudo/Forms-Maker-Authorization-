@@ -2,8 +2,10 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
+	"math/rand"
 	"net/http"
 	"os"
 	"sync"
@@ -86,6 +88,19 @@ func handleRequest(w http.ResponseWriter, r *http.Request) {
 		Provider:   provider,
 	}
 	mutex.Unlock()
+	if provider == "code" {
+		// Компонент Code Authentication генерирует код (5-6 цифр)
+		rng := rand.New(rand.NewSource(time.Now().UnixNano()))
+		newCode := fmt.Sprintf("%d", rng.Intn(900000)+10000) // Генерирует от 100000 до 999999
+
+		mutex.Lock()
+		codes[newCode] = CodeRecord{LoginToken: token, ExpireTime: time.Now().Add(1 * time.Minute)}
+		mutex.Unlock()
+
+		// Отправляем код клиенту (чтобы он показал его пользователю)
+		json.NewEncoder(w).Encode(map[string]string{"code": newCode})
+		return
+	}
 }
 
 // cleanupExpired удаляет просроченные записи раз в минуту
