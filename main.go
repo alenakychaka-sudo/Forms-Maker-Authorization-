@@ -66,6 +66,14 @@ func main() {
 	http.ListenAndServe(":8080", nil)
 }
 
+func handleRequest(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" {
+		http.Error(w, "Нужен метод POST", 405)
+		return
+	}
+	w.Write([]byte("POST /auth/request OK"))
+}
+
 // cleanupExpired удаляет просроченные записи раз в минуту
 func cleanupExpired() {
 	for {
