@@ -3,10 +3,12 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"time"
 )
 
 type AuthState struct {
-	Status string `json:"status"`
+	Status     string    `json:"status"`
+	ExpireTime time.Time `json:"expire_time"`
 }
 
 func main() {
