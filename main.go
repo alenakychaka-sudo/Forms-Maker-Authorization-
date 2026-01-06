@@ -234,6 +234,20 @@ func finalizeUserAuthorization(stateKey, email string) {
 	var user User
 	// Ищем пользователя
 	err := db.FindOne(context.TODO(), bson.M{"email": email}).Decode(&user)
+	if err != nil {
+    uniqueName := fmt.Sprintf("Аноним_%d", time.Now().UnixNano())
+    user = User{
+        Email:         email,
+        Username:      uniqueName,
+        Roles:         []string{"Студент"},
+        RefreshTokens: []string{},
+    }
+    _, err := db.InsertOne(context.TODO(), user)
+    if err != nil {
+        log.Println("Ошибка создания пользователя:", err)
+        return
+    }
+}
 
 func sendErrorPage(w http.ResponseWriter, msg string) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
