@@ -230,6 +230,11 @@ func handleCodeExchange(w http.ResponseWriter, r *http.Request) {
 	fmt.Fprint(w, "ok")
 }
 
+func finalizeUserAuthorization(stateKey, email string) {
+	var user User
+	// Ищем пользователя
+	err := db.FindOne(context.TODO(), bson.M{"email": email}).Decode(&user)
+
 func sendErrorPage(w http.ResponseWriter, msg string) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	fmt.Fprintf(w, `<div style="text-align:center; font-family:sans-serif; margin-top:50px;">
