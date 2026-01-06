@@ -248,6 +248,15 @@ func finalizeUserAuthorization(stateKey, email string) {
 			return
 		}
 	}
+	perms := getPermissions(user.Roles)
+	atClaims := jwt.MapClaims{
+		"perms": perms,
+		"email": email,
+		"exp":   time.Now().Add(1 * time.Minute).Unix(),
+	}
+	at := jwt.NewWithClaims(jwt.SigningMethodHS256, atClaims)
+	atStr, _ := at.SignedString([]byte(os.Getenv("JWT_SECRET")))
+
 }
 
 func getPermissions(roles []string) []string {
