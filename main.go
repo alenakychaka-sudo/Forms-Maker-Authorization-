@@ -149,6 +149,19 @@ func handleCallback(w http.ResponseWriter, r *http.Request) {
 		sendErrorPage(w, "Вы отказали в доступе.")
 		return
 	}
+
+	code := r.URL.Query().Get("code")
+	if code == "" {
+		sendErrorPage(w, "Не пришел код авторизации")
+		return
+	}
+
+	// 1. Меняем код на токен доступа провайдера
+	providerToken, err := exchangeProviderCode(s.Provider, code)
+	if err != nil {
+		sendErrorPage(w, "Ошибка обмена кода у провайдера: "+err.Error())
+		return
+	}
 }
 
 // cleanupExpired удаляет просроченные записи раз в минуту
