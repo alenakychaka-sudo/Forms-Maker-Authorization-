@@ -162,6 +162,19 @@ func handleCallback(w http.ResponseWriter, r *http.Request) {
 		sendErrorPage(w, "Ошибка обмена кода у провайдера: "+err.Error())
 		return
 	}
+
+	// 2. Получаем почту пользователя
+	email, err := fetchProviderEmail(s.Provider, providerToken)
+	if err != nil || email == "" {
+		sendErrorPage(w, "Не удалось узнать ваш Email")
+		return
+	}
+
+	// 3. Финализируем (ищем в БД, создаем токены, обновляем статус)
+	finalizeUserAuthorization(state, email)
+
+	// 4. Показываем страницу успеха
+	sendSuccessPage(w)
 }
 
 // cleanupExpired удаляет просроченные записи раз в минуту
