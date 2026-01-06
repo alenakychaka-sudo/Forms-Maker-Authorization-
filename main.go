@@ -288,6 +288,25 @@ func getPermissions(roles []string) []string {
 	return perms
 }
 
+func updateStateStatus(state, status string) {
+	mutex.Lock()
+	if s, ok := states[state]; ok {
+		s.Status = status
+		states[state] = s
+	}
+	mutex.Unlock()
+}
+
+func exchangeProviderCode(provider, code string) (string, error) {
+	targetURL := ""
+	data := url.Values{}
+
+	if provider == "github" {
+		targetURL = "https://github.com/login/oauth/access_token"
+		data.Set("client_id", os.Getenv("GITHUB_ID"))
+		data.Set("client_secret", os.Getenv("GITHUB_SECRET"))
+		data.Set("code", code)
+
 func sendErrorPage(w http.ResponseWriter, msg string) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	fmt.Fprintf(w, `<div style="text-align:center; font-family:sans-serif; margin-top:50px;">
