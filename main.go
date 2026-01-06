@@ -398,6 +398,20 @@ func fetchProviderEmail(provider, token string) (string, error) {
 	return "", fmt.Errorf("email not found")
 }
 
+func handleStatus(w http.ResponseWriter, r *http.Request) {
+	state := r.FormValue("state")
+	mutex.Lock()
+	s, ok := states[state]
+	mutex.Unlock()
+
+	if !ok {
+		// Возвращаем пустую структуру или ошибку, если сессия истекла
+		json.NewEncoder(w).Encode(map[string]string{"status": "not_found"})
+		return
+	}
+	json.NewEncoder(w).Encode(s)
+}
+
 func sendErrorPage(w http.ResponseWriter, msg string) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	fmt.Fprintf(w, `<div style="text-align:center; font-family:sans-serif; margin-top:50px;">
