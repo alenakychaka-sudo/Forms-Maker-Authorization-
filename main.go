@@ -7,8 +7,10 @@ import (
 )
 
 type AuthState struct {
-	Status     string    `json:"status"`
-	ExpireTime time.Time `json:"expire_time"`
+	Status       string    `json:"status"`
+	ExpireTime   time.Time `json:"expire_time"`
+	AccessToken  string    `json:"access_token,omitempty"`
+	RefreshToken string    `json:"refresh_token,omitempty"`
 }
 
 func main() {
