@@ -71,7 +71,13 @@ func handleRequest(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Нужен метод POST", 405)
 		return
 	}
-	w.Write([]byte("POST /auth/request OK"))
+	provider := r.FormValue("provider")
+	token := r.FormValue("login_token")
+
+	if provider == "" || token == "" {
+		http.Error(w, "Нет параметров provider или login_token", 400)
+		return
+	}
 }
 
 // cleanupExpired удаляет просроченные записи раз в минуту
