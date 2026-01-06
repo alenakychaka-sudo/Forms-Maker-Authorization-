@@ -1,10 +1,17 @@
 package main
 
 import (
+	"context"
 	"fmt"
+	"log"
 	"net/http"
+	"os"
 	"sync"
 	"time"
+
+	"github.com/joho/godotenv"
+	"go.mongodb.org/mongo-driver/mongo"
+	"go.mongodb.org/mongo-driver/mongo/options"
 )
 
 type AuthState struct {
@@ -32,9 +39,22 @@ var (
 	states = make(map[string]AuthState)
 	codes  = make(map[string]CodeRecord)
 	mutex  sync.Mutex
+	db     *mongo.Collection // Ссылка на коллекцию пользователей
 )
 
 func main() {
+	// Загружаем настройки из .env файла
+	if err := godotenv.Load(); err != nil {
+		log.Println("Не найден файл .env, берем переменные из окружения")
+	}
+
+	// Подключаемся к MongoDB
+	client, err := mongo.Connect(context.TODO(), options.Client().ApplyURI(os.Getenv("MONGO_URI")))
+	if err != nil {
+		log.Fatal("Ошибка подключения к Mongo:", err)
+	}
+	db = client.Database("auth_db").Collection("users")
+
 	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "Authorization Server OK")
 	})
