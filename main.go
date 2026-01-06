@@ -20,6 +20,13 @@ type CodeRecord struct {
 	ExpireTime time.Time `json:"expire_time"` // ТЗ: +1 минута
 }
 
+type User struct {
+	Email         string   `bson:"email"`
+	Username      string   `bson:"username"`
+	Roles         []string `bson:"roles"`
+	RefreshTokens []string `bson:"refresh_tokens"`
+}
+
 func main() {
 	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "Authorization Server OK")
