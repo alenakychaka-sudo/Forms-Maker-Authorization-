@@ -13,6 +13,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v4"
 	"github.com/joho/godotenv"
+	"go.mongodb.org/mongo-driver/bson"
 	"go.mongodb.org/mongo-driver/mongo"
 	"go.mongodb.org/mongo-driver/mongo/options"
 )
@@ -210,6 +211,16 @@ func handleCodeExchange(w http.ResponseWriter, r *http.Request) {
 	email, ok := claims["email"].(string)
 	if !ok {
 		http.Error(w, "В токене нет почты", 401)
+		return
+	}
+	var user User
+	filter := bson.M{
+		"email":          email,
+		"refresh_tokens": refreshToken, // Ищем конкретно этот токен в массиве
+	}
+	err = db.FindOne(context.TODO(), filter).Decode(&user)
+	if err != nil {
+		http.Error(w, "Токен отозван или пользователь не найден", 403)
 		return
 	}
 }
