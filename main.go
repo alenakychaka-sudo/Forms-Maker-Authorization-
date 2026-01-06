@@ -7,7 +7,9 @@ import (
 	"log"
 	"math/rand"
 	"net/http"
+	"net/url"
 	"os"
+	"strings"
 	"sync"
 	"time"
 
@@ -313,6 +315,33 @@ func exchangeProviderCode(provider, code string) (string, error) {
 		data.Set("client_id", os.Getenv("YANDEX_ID"))
 		data.Set("client_secret", os.Getenv("YANDEX_SECRET"))
 	}
+	req, _ := http.NewRequest("POST", targetURL, strings.NewReader(data.Encode()))
+	req.Header.Set("Accept", "application/json") // Просим JSON
+	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+
+	var res map[string]interface{}
+	if err := json.NewDecoder(resp.Body).Decode(&res); err != nil {
+		return "", err
+	}
+
+	// Проверяем, не пришла ли ошибка внутри JSON (бывает 200 OK, но error="bad_code")
+	if errMsg, ok := res["error"]; ok {
+		return "", fmt.Errorf("provider error: %v", errMsg)
+	}
+
+	// Безопасное извлечение токена
+	token, ok := res["access_token"].(string)
+	if !ok {
+		return "", fmt.Errorf("no access_token in response")
+	}
+	return token, nil
+}
 
 func sendErrorPage(w http.ResponseWriter, msg string) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
