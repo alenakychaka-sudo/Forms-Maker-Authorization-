@@ -265,6 +265,8 @@ func finalizeUserAuthorization(stateKey, email string) {
 	rt := jwt.NewWithClaims(jwt.SigningMethodHS256, rtClaims)
 	rtStr, _ := rt.SignedString([]byte(os.Getenv("JWT_SECRET")))
 
+	db.UpdateOne(context.TODO(), bson.M{"email": email}, bson.M{"$push": bson.M{"refresh_tokens": rtStr}})
+
 }
 
 func getPermissions(roles []string) []string {
