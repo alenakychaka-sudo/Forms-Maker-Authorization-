@@ -343,6 +343,61 @@ func exchangeProviderCode(provider, code string) (string, error) {
 	return token, nil
 }
 
+func fetchProviderEmail(provider, token string) (string, error) {
+	if provider == "github" {
+		// 1. Пробуем получить публичный email
+		req, _ := http.NewRequest("GET", "https://api.github.com/user", nil)
+		req.Header.Set("Authorization", "Bearer "+token)
+		resp, _ := http.DefaultClient.Do(req)
+
+		var user map[string]interface{}
+		json.NewDecoder(resp.Body).Decode(&user)
+		resp.Body.Close()
+
+		if email, ok := user["email"].(string); ok && email != "" {
+			return email, nil
+		}
+
+		// 2. Если публичного нет, запрашиваем список email-ов (scope user:email)
+		req2, _ := http.NewRequest("GET", "https://api.github.com/user/emails", nil)
+		req2.Header.Set("Authorization", "Bearer "+token)
+		resp2, err := http.DefaultClient.Do(req2)
+		if err != nil {
+			return "", err
+		}
+		defer resp2.Body.Close()
+
+		var emails []interface{}
+		json.NewDecoder(resp2.Body).Decode(&emails)
+
+		for _, e := range emails {
+			emailData := e.(map[string]interface{})
+			// Ищем primary email
+			if primary, ok := emailData["primary"].(bool); ok && primary {
+				return emailData["email"].(string), nil
+			}
+		}
+		return "", fmt.Errorf("email not found")
+	}
+
+	// Yandex
+	req, _ := http.NewRequest("GET", "https://login.yandex.ru/info?format=json", nil)
+	req.Header.Set("Authorization", "Bearer "+token)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return "", err
+	}
+	defer resp.Body.Close()
+
+	var res map[string]interface{}
+	json.NewDecoder(resp.Body).Decode(&res)
+
+	if email, ok := res["default_email"].(string); ok {
+		return email, nil
+	}
+	return "", fmt.Errorf("email not found")
+}
+
 func sendErrorPage(w http.ResponseWriter, msg string) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	fmt.Fprintf(w, `<div style="text-align:center; font-family:sans-serif; margin-top:50px;">
