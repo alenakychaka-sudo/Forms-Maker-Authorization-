@@ -117,6 +117,16 @@ func handleRequest(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]string{"auth_url": authURL})
 }
 
+// handleCallback принимает ответ от GitHub/Yandex.
+// ТЗ: Если ошибка -> статус "отказано". Если код -> меняем на токены.
+func handleCallback(w http.ResponseWriter, r *http.Request) {
+	state := r.URL.Query().Get("state")
+	if state == "" {
+		sendErrorPage(w, "Ошибка: Нет параметра state")
+		return
+	}
+}
+
 // cleanupExpired удаляет просроченные записи раз в минуту
 func cleanupExpired() {
 	for {
