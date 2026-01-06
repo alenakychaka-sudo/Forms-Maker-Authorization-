@@ -177,6 +177,27 @@ func handleCallback(w http.ResponseWriter, r *http.Request) {
 	sendSuccessPage(w)
 }
 
+func handleCodeExchange(w http.ResponseWriter, r *http.Request) {
+	if r.Method != "POST" {
+		http.Error(w, "POST", 405)
+		return
+	}
+
+	inputCode := r.FormValue("code")
+	refreshToken := r.FormValue("refresh_token")
+
+	mutex.Lock()
+	codeRecord, ok := codes[inputCode]
+	mutex.Unlock()
+
+	// Проверка 1: Есть ли код и не устарел ли он
+	if !ok || time.Now().After(codeRecord.ExpireTime) {
+		// ТЗ: Code Auth присылает ошибку
+		http.Error(w, "Код не найден или устарел", 400)
+		return
+	}
+}
+
 func sendErrorPage(w http.ResponseWriter, msg string) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	fmt.Fprintf(w, `<div style="text-align:center; font-family:sans-serif; margin-top:50px;">
