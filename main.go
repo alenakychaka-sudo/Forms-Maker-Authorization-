@@ -223,6 +223,11 @@ func handleCodeExchange(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "Токен отозван или пользователь не найден", 403)
 		return
 	}
+	finalizeUserAuthorization(codeRecord.LoginToken, email)
+	mutex.Lock()
+	delete(codes, inputCode)
+	mutex.Unlock()
+	fmt.Fprint(w, "ok")
 }
 
 func sendErrorPage(w http.ResponseWriter, msg string) {
