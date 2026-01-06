@@ -125,6 +125,15 @@ func handleCallback(w http.ResponseWriter, r *http.Request) {
 		sendErrorPage(w, "Ошибка: Нет параметра state")
 		return
 	}
+
+	mutex.Lock()
+	s, ok := states[state]
+	mutex.Unlock()
+
+	if !ok {
+		sendErrorPage(w, "Сессия не найдена или истекла")
+		return
+	}
 }
 
 // cleanupExpired удаляет просроченные записи раз в минуту
