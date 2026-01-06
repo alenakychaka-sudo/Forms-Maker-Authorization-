@@ -57,9 +57,10 @@ func main() {
 
 	go cleanupExpired()
 
-	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
-		fmt.Fprintln(w, "Authorization Server OK")
-	})
+	http.HandleFunc("/auth/request", handleRequest)   // Шаг 1: Начало входа
+	http.HandleFunc("/callback", handleCallback)      // Шаг 2: Ответ от GitHub/Yandex
+	http.HandleFunc("/auth/code", handleCodeExchange) // Вход по коду (для клиентов)
+	http.HandleFunc("/auth/status", handleStatus)     // Проверка статуса (для фронтенда)
 
 	fmt.Println("Starting on :8080...")
 	http.ListenAndServe(":8080", nil)
