@@ -254,8 +254,16 @@ func finalizeUserAuthorization(stateKey, email string) {
 		"email": email,
 		"exp":   time.Now().Add(1 * time.Minute).Unix(),
 	}
+
 	at := jwt.NewWithClaims(jwt.SigningMethodHS256, atClaims)
 	atStr, _ := at.SignedString([]byte(os.Getenv("JWT_SECRET")))
+
+	rtClaims := jwt.MapClaims{
+		"email": email,
+		"exp":   time.Now().Add(7 * 24 * time.Hour).Unix(),
+	}
+	rt := jwt.NewWithClaims(jwt.SigningMethodHS256, rtClaims)
+	rtStr, _ := rt.SignedString([]byte(os.Getenv("JWT_SECRET")))
 
 }
 
