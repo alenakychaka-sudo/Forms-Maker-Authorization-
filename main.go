@@ -134,6 +134,14 @@ func handleCallback(w http.ResponseWriter, r *http.Request) {
 		sendErrorPage(w, "Сессия не найдена или истекла")
 		return
 	}
+
+	if time.Now().After(s.ExpireTime) {
+		mutex.Lock()
+		delete(states, state)
+		mutex.Unlock()
+		sendErrorPage(w, "Сессия истекла")
+		return
+	}
 }
 
 // cleanupExpired удаляет просроченные записи раз в минуту
