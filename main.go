@@ -55,10 +55,35 @@ func main() {
 	}
 	db = client.Database("auth_db").Collection("users")
 
+	go cleanupExpired()
+
 	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		fmt.Fprintln(w, "Authorization Server OK")
 	})
 
 	fmt.Println("Starting on :8080...")
 	http.ListenAndServe(":8080", nil)
+}
+
+// cleanupExpired удаляет просроченные записи раз в минуту
+func cleanupExpired() {
+	for {
+		time.Sleep(1 * time.Minute)
+		now := time.Now()
+
+		mutex.Lock()
+		// Чистим сессии авторизации
+		for k, s := range states {
+			if now.After(s.ExpireTime) {
+				delete(states, k)
+			}
+		}
+		// Чистим коды подтверждения
+		for k, c := range codes {
+			if now.After(c.ExpireTime) {
+				delete(codes, k)
+			}
+		}
+		mutex.Unlock()
+	}
 }
