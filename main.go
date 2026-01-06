@@ -306,6 +306,13 @@ func exchangeProviderCode(provider, code string) (string, error) {
 		data.Set("client_id", os.Getenv("GITHUB_ID"))
 		data.Set("client_secret", os.Getenv("GITHUB_SECRET"))
 		data.Set("code", code)
+	} else {
+		targetURL = "https://oauth.yandex.ru/token"
+		data.Set("grant_type", "authorization_code")
+		data.Set("code", code)
+		data.Set("client_id", os.Getenv("YANDEX_ID"))
+		data.Set("client_secret", os.Getenv("YANDEX_SECRET"))
+	}
 
 func sendErrorPage(w http.ResponseWriter, msg string) {
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
