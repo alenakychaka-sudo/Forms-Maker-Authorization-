@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"net/http"
+	"sync"
 	"time"
 )
 
@@ -26,6 +27,12 @@ type User struct {
 	Roles         []string `bson:"roles"`
 	RefreshTokens []string `bson:"refresh_tokens"`
 }
+
+var (
+	states = make(map[string]AuthState)
+	codes  = make(map[string]CodeRecord)
+	mutex  sync.Mutex
+)
 
 func main() {
 	http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
