@@ -267,6 +267,15 @@ func finalizeUserAuthorization(stateKey, email string) {
 
 	db.UpdateOne(context.TODO(), bson.M{"email": email}, bson.M{"$push": bson.M{"refresh_tokens": rtStr}})
 
+	mutex.Lock()
+	if s, ok := states[stateKey]; ok {
+		s.Status = "доступ предоставлен"
+		s.AccessToken = atStr
+		s.RefreshToken = rtStr
+		s.Email = email
+		states[stateKey] = s
+	}
+	mutex.Unlock()
 }
 
 func getPermissions(roles []string) []string {
